@@ -10,6 +10,120 @@ document.addEventListener('DOMContentLoaded', function() {
     initSearchFunctionality();
 });
 
+// Mapa de dioses a sus páginas correspondientes
+const godToPage = {
+    // Generación Primordial
+    'Caos': 'index.html',
+    'Gea': 'index.html',
+    'Gaia': 'index.html',
+    'Urano': 'index.html',
+    'Nix': 'index.html',
+    'Nyx': 'index.html',
+    'Érebo': 'index.html',
+    'Eros': 'index.html',
+    'Tártaro': 'index.html',
+    
+    // Titanes
+    'Cronos': 'titanes.html',
+    'Rea': 'titanes.html',
+    'Hiperión': 'titanes.html',
+    'Tea': 'titanes.html',
+    'Océano': 'titanes.html',
+    'Tetis': 'titanes.html',
+    'Ceo': 'titanes.html',
+    'Febe': 'titanes.html',
+    'Jápeto': 'titanes.html',
+    'Temis': 'titanes.html',
+    'Crío': 'titanes.html',
+    'Mnemósine': 'titanes.html',
+    
+    // Olímpicos
+    'Zeus': 'olimpicos.html',
+    'Hera': 'olimpicos.html',
+    'Poseidón': 'olimpicos.html',
+    'Hades': 'olimpicos.html',
+    'Deméter': 'olimpicos.html',
+    'Hestia': 'olimpicos.html',
+    'Atenea': 'olimpicos.html',
+    'Apolo': 'olimpicos.html',
+    'Artemisa': 'olimpicos.html',
+    'Ares': 'olimpicos.html',
+    'Afrodita': 'olimpicos.html',
+    'Hefesto': 'olimpicos.html',
+    'Hermes': 'olimpicos.html',
+    
+    // Descendencia de Zeus
+    'Dioniso': 'descendencia.html',
+    'Heracles': 'descendencia.html',
+    'Perseo': 'descendencia.html',
+    'Hebe': 'descendencia.html',
+    'Ilitía': 'descendencia.html',
+    'Perséfone': 'descendencia.html'
+};
+
+// Mapa de dioses a sus IDs
+const godToId = {
+    'Caos': 'caos',
+    'Gea': 'gea',
+    'Gaia': 'gea',
+    'Urano': 'urano',
+    'Nix': 'nix',
+    'Nyx': 'nix',
+    'Érebo': 'erebo',
+    'Eros': 'eros',
+    'Tártaro': 'tartaro',
+    'Cronos': 'cronos',
+    'Rea': 'rea',
+    'Hiperión': 'hiperion',
+    'Tea': 'tea',
+    'Océano': 'oceano',
+    'Tetis': 'tetis',
+    'Ceo': 'ceo',
+    'Febe': 'febe',
+    'Jápeto': 'japeto',
+    'Temis': 'temis',
+    'Crío': 'crio',
+    'Mnemósine': 'mnemosine',
+    'Zeus': 'zeus',
+    'Hera': 'hera',
+    'Poseidón': 'poseidon',
+    'Hades': 'hades',
+    'Deméter': 'demeter',
+    'Hestia': 'hestia',
+    'Atenea': 'atenea',
+    'Apolo': 'apolo',
+    'Artemisa': 'artemisa',
+    'Ares': 'ares',
+    'Afrodita': 'afrodita',
+    'Hefesto': 'hefesto',
+    'Hermes': 'hermes',
+    'Dioniso': 'dioniso',
+    'Heracles': 'heracles',
+    'Perseo': 'perseo',
+    'Hebe': 'hebe',
+    'Ilitía': 'ilitia',
+    'Perséfone': 'persefone'
+};
+
+// Función para convertir nombres de dioses en enlaces
+function makeGodLinks(text) {
+    if (!text || text === 'Información no disponible') return text;
+    
+    // Lista de nombres de dioses conocidos
+    const knownGods = Object.keys(godToPage);
+    
+    // Reemplazar cada nombre conocido con un enlace
+    let result = text;
+    knownGods.forEach(god => {
+        const regex = new RegExp(`\\b${god}\\b`, 'gi');
+        const page = godToPage[god];
+        const id = godToId[god] || god.toLowerCase().replace(/[^a-z]/g, '');
+        result = result.replace(regex, `<a href="${page}#${id}" class="god-link" style="color: var(--gold); text-decoration: none; font-weight: bold;">${god}</a>`);
+    });
+    
+    return result;
+}
+
 // Fondo de partículas con p5.js
 let particles = [];
 let particleCount = 50;
@@ -254,7 +368,7 @@ function getGodParents(name) {
         'Ilitía': 'Zeus y Hera',
         'Perséfone': 'Zeus y Deméter'
     };
-    return parents[name] || 'Información no disponible';
+    return makeGodLinks(parents[name] || 'Información no disponible');
 }
 
 function getGodSiblings(name) {
@@ -305,7 +419,7 @@ function getGodSiblings(name) {
         'Ilitía': 'Ares, Hebe, Hefesto (con Hera)',
         'Perséfone': 'Sin hermanos directos (única hija de Deméter con Zeus)'
     };
-    return siblings[name] || 'Información no disponible';
+    return makeGodLinks(siblings[name] || 'Información no disponible');
 }
 
 function getGodChildren(name) {
@@ -358,7 +472,7 @@ function getGodChildren(name) {
         'Ares': 'Ver arriba en Segunda Generación',
         'Hefesto': 'Ver arriba en Segunda Generación'
     };
-    return children[name] || 'Información no disponible';
+    return makeGodLinks(children[name] || 'Información no disponible');
 }
 
 // Efectos de navegación
