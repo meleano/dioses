@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genealogía Mitológica Griega - Generación Primordial</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Bibliotecas JavaScript -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    
+    <!-- Splide CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --aegean-blue: #1E3A8A;
+            --imperial-purple: #663399;
+            --ivory: #FFFEF7;
+            --bronze: #CD7F32;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #FFFEF7 0%, #F5F5DC 50%, #FFF8DC 100%);
+            color: #2D3748;
+            overflow-x: hidden;
+        }
+        
+        .title-font {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.1) 0%, rgba(30, 58, 138, 0.1) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="greek-pattern" patternUnits="userSpaceOnUse" width="20" height="20"><path d="M10,2 L18,10 L10,18 L2,10 Z" fill="none" stroke="%23D4AF37" stroke-width="0.5" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23greek-pattern)"/></svg>') repeat;
+            opacity: 0.3;
+        }
+        
+        .nav-bar {
+            background: rgba(255, 254, 247, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid var(--gold);
+        }
+        
+        .nav-link {
+            color: var(--aegean-blue);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--gold);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .god-card {
+            background: rgba(255, 254, 247, 0.9);
+            backdrop-filter: blur(10px);
+            border: 2px solid var(--gold);
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .god-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .god-card:hover::before {
+            left: 100%;
+        }
+        
+        .god-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(212, 175, 55, 0.3);
+        }
+        
+        .god-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 15px 15px 0 0;
+        }
+        
+        .god-name {
+            color: var(--aegean-blue);
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .section-title {
+            color: var(--aegean-blue);
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--gold), var(--bronze));
+            border-radius: 2px;
+        }
+        
+        .search-container {
+            position: relative;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 12px 20px;
+            border: 2px solid var(--gold);
+            border-radius: 25px;
+            background: rgba(255, 254, 247, 0.9);
+            color: var(--aegean-blue);
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        
+        .search-input:focus {
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+            transform: scale(1.02);
+        }
+        
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: rgba(255, 254, 247, 0.95);
+            border: 2px solid var(--gold);
+            border-radius: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .search-result {
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            color: var(--aegean-blue);
+        }
+        
+        .search-result:hover {
+            background: rgba(212, 175, 55, 0.2);
+        }
+        
+        .god-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, #FFFEF7 0%, #F5F5DC 100%);
+            border: 3px solid var(--gold);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            text-align: center;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 30px;
+            color: var(--aegean-blue);
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        
+        .close-modal:hover {
+            color: var(--gold);
+        }
+        
+        .modal-image {
+            width: 200px;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border: 2px solid var(--gold);
+        }
+        
+        .modal-title {
+            color: var(--aegean-blue);
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .modal-description {
+            color: var(--aegean-blue);
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        .connections-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            text-align: left;
+        }
+        
+        .connection-item {
+            background: rgba(212, 175, 55, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--gold);
+        }
+        
+        .connection-links {
+            color: var(--aegean-blue);
+            font-weight: 500;
+        }
+        
+        #particle-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+        
+        .generation-nav {
+            background: linear-gradient(135deg, var(--gold) 0%, var(--bronze) 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .generation-nav:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(212, 175, 55, 0.4);
+        }
+        
+        .connection-arrow {
+            display: inline-block;
+            color: var(--gold);
+            font-size: 1.5rem;
+            margin: 0 10px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+        
+        .footer {
+            background: linear-gradient(135deg, var(--aegean-blue) 0%, var(--imperial-purple) 100%);
+            color: white;
+            text-align: center;
+            padding: 40px 0;
+            margin-top: 60px;
+        }
+        
+        @media (max-width: 768px) {
+            .god-card {
+                margin-bottom: 30px;
+            }
+            
+            .modal-content {
+                margin: 20px;
+                padding: 20px;
+            }
+            
+            .modal-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Fondo de Partículas -->
+    <div id="particle-background"></div>
+    
+    <!-- Navegación -->
+    <nav class="nav-bar fixed top-0 left-0 right-0 z-50 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <h1 class="title-font text-2xl font-bold text-aegean-blue">Genealogía Mitológica</h1>
+            
+            <div class="hidden md:flex space-x-8">
+                <a href="index.html" class="nav-link font-semibold">Generación Primordial</a>
+                <a href="titanes.html" class="nav-link font-semibold">Titanes</a>
+                <a href="olimpicos.html" class="nav-link font-semibold">Olímpicos</a>
+                <a href="descendencia.html" class="nav-link font-semibold">Descendencia de Zeus</a>
+            </div>
+            
+            <!-- Buscador -->
+            <div class="search-container">
+                <input type="text" id="search-input" class="search-input" placeholder="Buscar dios o diosa...">
+                <div id="search-results" class="search-results"></div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section class="hero-section min-h-screen flex items-center justify-center pt-20">
+        <div class="max-w-6xl mx-auto text-center px-6">
+            <h1 class="title-font text-6xl md:text-8xl font-black mb-8 text-gradient bg-gradient-to-r from-gold to-bronze bg-clip-text text-transparent">
+                Del Caos al Cosmos
+            </h1>
+            <p class="text-xl md:text-2xl mb-12 text-aegean-blue leading-relaxed max-w-4xl mx-auto">
+                Descubre los orígenes de la mitología griega, desde el vacío primordial del Caos hasta la creación del universo por los dioses primordiales. 
+                Una épica narrativa que ha fascinado a la humanidad durante milenios.
+            </p>
+            
+            <!-- Flecha de navegación -->
+            <div class="mt-16">
+                <a href="#primordial-gods" class="connection-arrow text-6xl animate-bounce">↓</a>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Sección de Dioses Primordiales -->
+    <section id="primordial-gods" class="py-20 px-6">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="section-title title-font text-5xl font-bold text-center mb-16">
+                La Generación Primordial
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
+                <!-- Caos -->
+                <div class="god-card bg-white/80 backdrop-blur-sm rounded-2xl overflow-hidden shadow-lg">
+                    <img src="resources/caos.png" alt="Caos" class="god-image w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="god-name title-font text-2xl font-bold mb-4">Caos</h3>
+                        <p class="god-description text-gray-700 leading-relaxed">
+                            El vasto abismo primordial, el estado original del universo antes de la existencia de cualquier cosa. 
+                            No es desorden en el sentido moderno, sino el vacío infinito del cual emergieron todas las cosas. 
+                            Representa la potencialidad pura, el espacio sin forma ni tiempo donde todo es posible.
+                        </p>
+                        <div class="mt-4 text-sm text-gold font-semibold">
+                            Origen: El primer principio
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Gea -->
+                <div class="god-card bg-white/80 backdrop-blur-sm rounded-2xl overflow-hidden shadow-lg">
+                    <img src="resources/gea.png" alt="Gea" class="god-image w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="god-name title-font text-2xl font-bold mb-4">Gea (Gaia)</h3>
+                        <p class="god-description text-gray-700 leading-relaxed">
+                            La Tierra Madre universal, la primera entidad sólida que surgió del Caos. 
+                            Madre de todos los seres vivos y dioses. Posee poderes proféticos extraordinarios 
+                            y es venerada como la madre universal, anterior y superior incluso a los dioses olímpicos.
+                        </p>
+                        <div class="mt-4 text-sm text-gold font-semibold">
+                            Padres: Caos
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Urano -->
+                <div class="god-card bg-white/80 backdrop-blur-sm rounded-2xl overflow-hidden shadow-lg">
+                    <img src="resources/urano.png" alt="Urano" class="god-image w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="god-name title-font text-2xl font-bold mb-4">Urano</h3>
+                        <p class="god-description text-gray-700 leading-relaxed">
+                            El Cielo estrellado que envuelve la Tierra, personificación del firmamento. 
+                            Primer gobernante cósmico junto con Gea. Padre de los Titanes, los Cíclopes y los Hecatónquiros. 
+                            Su castración por Cronos marcó la separación definitiva entre Cielo y Tierra.
+                        </p>
+                        <div class="mt-4 text-sm text-gold font-semibold">
+                            Padres: Gea (partenogénesis)
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Nix -->
+                <div class="god-card bg-white/80 backdrop-blur-sm rounded-2xl overflow-hidden shadow-lg">
+                    <img src="resources/nix.png" alt="Nix" class="god-image w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="god-name title-font text-2xl font-bold mb-4">Nix (Nyx)</h3>
+                        <p class="god-description text-gray-700 leading-relaxed">
+                            La Noche primordial, una de las deidades más antiguas y temibles. 
+                            Madre de Tánatos (Muerte), Hipnos (Sueño), las Moiras y otras fuerzas oscuras. 
+                            Respetada incluso por Zeus, quien evitaba provocar su ira.
+                        </p>
+                        <div class="mt-4 text-sm text-gold font-semibold">
+                            Padres: Caos
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Érebo -->
+                <div class="god-card bg-white/80 backdrop-blur-sm rounded-2xl overflow-hidden shadow-lg">
+                    <div class="p-6">
+                        <h3 class="god-name title-font text-2xl font-bold mb-4">Érebo</h3>
+                        <p class="god-description text-gray-700 leading-relaxed">
+                            La Oscuridad primordial, personificación de las tinieblas que llenaban las regiones inferiores. 
+                            Padre de Éter (Luz superior) y Hemera (Día) junto con Nix. 
+                            Representa la oscuridad permanente del Tártaro y el inframundo.
+                        </p>
+                        <div class="mt-4 text-sm text-gold font-semibold">
+                            Padres: Caos
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Eros -->
+                <div class="god-card bg-white/80 backdrop-blur-sm rounded-2xl overflow-hidden shadow-lg">
+                    <img src="resources/eros.png" alt="Eros" class="god-image w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="god-name title-font text-2xl font-bold mb-4">Eros</h3>
+                        <p class="god-description text-gray-700 leading-relaxed">
+                            El Amor primordial, fuerza fundamental de atracción y unión que hace posible toda generación. 
+                            No es el amor romántico posterior, sino la fuerza metafísica que anima toda la creación. 
+                            Principio cósmico fundamental que explica todo cambio y movimiento en el universo.
+                        </p>
+                        <div class="mt-4 text-sm text-gold font-semibold">
+                            Padres: Caos
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Conexiones Genealógicas -->
+            <div class="text-center mt-16">
+                <h3 class="title-font text-3xl font-bold mb-8 text-aegean-blue">Las Conexiones Primordiales</h3>
+                <div class="flex flex-wrap justify-center items-center gap-4 text-lg text-gray-700">
+                    <span class="font-semibold">Caos</span>
+                    <span class="connection-arrow">→</span>
+                    <span class="font-semibold">Gea, Urano, Nix, Érebo, Eros</span>
+                    <br>
+                    <span class="font-semibold">Gea + Urano</span>
+                    <span class="connection-arrow">→</span>
+                    <span class="font-semibold">Los Titanes</span>
+                    <br>
+                    <span class="font-semibold">Nix + Érebo</span>
+                    <span class="connection-arrow">→</span>
+                    <span class="font-semibold">Éter, Hemera</span>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Navegación entre Generaciones -->
+    <section class="py-16 px-6 text-center">
+        <h3 class="title-font text-3xl font-bold mb-8 text-aegean-blue">Continúa la Epopeya</h3>
+        <p class="text-lg text-gray-700 mb-8 max-w-2xl mx-auto">
+            Descubre cómo los descendientes de los dioses primordiales dieron origen a las generaciones divinas que gobernaron el cosmos.
+        </p>
+        
+        <div class="flex flex-wrap justify-center gap-6">
+            <a href="titanes.html" class="generation-nav">
+                <span class="text-lg font-semibold">Primera Generación: Los Titanes</span>
+            </a>
+            <a href="olimpicos.html" class="generation-nav">
+                <span class="text-lg font-semibold">Segunda Generación: Los Olímpicos</span>
+            </a>
+            <a href="descendencia.html" class="generation-nav">
+                <span class="text-lg font-semibold">Tercera Generación: Descendencia de Zeus</span>
+            </a>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="max-w-4xl mx-auto px-6">
+            <h3 class="title-font text-2xl font-bold mb-4">Genealogía Mitológica Griega</h3>
+            <p class="text-lg opacity-90">
+                Una exploración interactiva de los orígenes del cosmos según la mitología griega antigua.
+            </p>
+            <p class="text-sm opacity-70 mt-4">
+                © 2024 - Inspirado en la Teogonía de Hesíodo y las tradiciones mitológicas griegas
+            </p>
+        </div>
+    </footer>
+    
+    <!-- JavaScript Principal -->
+    <script src="main.js"></script>
+</body>
+</html>

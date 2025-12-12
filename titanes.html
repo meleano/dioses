@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Primera Generación - Los Titanes</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Bibliotecas JavaScript -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    
+    <!-- Splide CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --aegean-blue: #1E3A8A;
+            --imperial-purple: #663399;
+            --ivory: #FFFEF7;
+            --bronze: #CD7F32;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #FFFEF7 0%, #E6E6FA 50%, #F0F8FF 100%);
+            color: #2D3748;
+            overflow-x: hidden;
+        }
+        
+        .title-font {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.2) 0%, rgba(30, 58, 138, 0.2) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="titan-pattern" patternUnits="userSpaceOnUse" width="25" height="25"><circle cx="12.5" cy="12.5" r="5" fill="none" stroke="%23CD7F32" stroke-width="1" opacity="0.2"/></pattern></defs><rect width="100" height="100" fill="url(%23titan-pattern)"/></svg>') repeat;
+            opacity: 0.4;
+        }
+        
+        .nav-bar {
+            background: rgba(255, 254, 247, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid var(--gold);
+        }
+        
+        .nav-link {
+            color: var(--aegean-blue);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--gold);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .god-card {
+            background: rgba(255, 254, 247, 0.9);
+            backdrop-filter: blur(10px);
+            border: 2px solid var(--bronze);
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .god-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(205, 127, 50, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .god-card:hover::before {
+            left: 100%;
+        }
+        
+        .god-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(205, 127, 50, 0.3);
+        }
+        
+        .god-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 15px 15px 0 0;
+        }
+        
+        .god-name {
+            color: var(--aegean-blue);
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .section-title {
+            color: var(--aegean-blue);
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--bronze), var(--gold));
+            border-radius: 2px;
+        }
+        
+        .search-container {
+            position: relative;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 12px 20px;
+            border: 2px solid var(--gold);
+            border-radius: 25px;
+            background: rgba(255, 254, 247, 0.9);
+            color: var(--aegean-blue);
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        
+        .search-input:focus {
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+            transform: scale(1.02);
+        }
+        
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: rgba(255, 254, 247, 0.95);
+            border: 2px solid var(--gold);
+            border-radius: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .search-result {
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            color: var(--aegean-blue);
+        }
+        
+        .search-result:hover {
+            background: rgba(212, 175, 55, 0.2);
+        }
+        
+        .god-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, #FFFEF7 0%, #F5F5DC 100%);
+            border: 3px solid var(--bronze);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            text-align: center;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 30px;
+            color: var(--aegean-blue);
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        
+        .close-modal:hover {
+            color: var(--bronze);
+        }
+        
+        .modal-image {
+            width: 200px;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border: 2px solid var(--bronze);
+        }
+        
+        .modal-title {
+            color: var(--aegean-blue);
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .modal-description {
+            color: var(--aegean-blue);
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        .connections-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            text-align: left;
+        }
+        
+        .connection-item {
+            background: rgba(205, 127, 50, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--bronze);
+        }
+        
+        .connection-links {
+            color: var(--aegean-blue);
+            font-weight: 500;
+        }
+        
+        #particle-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+        
+        .generation-nav {
+            background: linear-gradient(135deg, var(--bronze) 0%, var(--gold) 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .generation-nav:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(205, 127, 50, 0.4);
+        }
+        
+        .connection-arrow {
+            display: inline-block;
+            color: var(--bronze);
+            font-size: 1.5rem;
+            margin: 0 10px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+        
+        .footer {
+            background: linear-gradient(135deg, var(--aegean-blue) 0%, var(--imperial-purple) 100%);
+            color: white;
+            text-align: center;
+            padding: 40px 0;
+            margin-top: 60px;
+        }
+        
+        .titanomaquia-section {
+            background: linear-gradient(135deg, rgba(102, 51, 153, 0.1) 0%, rgba(30, 58, 138, 0.1) 100%);
+            border-radius: 20px;
+            padding: 40px;
+            margin: 40px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .god-card {
+                margin-bottom: 30px;
+            }
+            
+            .modal-content {
+                margin: 20px;
+                padding: 20px;
+            }
+            
+            .modal-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Fondo de Partículas -->
+    <div id="particle-background"></div>
+    
+    <!-- Navegación -->
+    <nav class="nav-bar fixed top-0 left-0 right-0 z-50 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <h1 class="title-font text-2xl font-bold text-aegean-blue">Genealogía Mitológica</h1>
+            
+            <div class="hidden md:flex space-x-8">
+                <a href="index.html" class="nav-link font-semibold">Generación Primordial</a>
+                <a href="titanes.html" class="nav-link font-semibold">Titanes</a>
+                <a href="olimpicos.html" class="nav-link font-semibold">Olímpicos</a>
+                <a href="descendencia.html" class="nav-link font-semibold">Descendencia de Zeus</a>
+            </div>
+            
+            <!-- Buscador -->
+            <div class="search-container">
+                <input type="text" id="search-input" class="search-input" placeholder="Buscar dios o diosa...">
+                <div id="search-results" class="search-results"></div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section class="hero-section min-h-screen flex items-center justify-center pt-20">
+        <div class="max-w-6xl mx-auto text-center px-6">
+            <h1 class="title-font text-6xl md:text-8xl font-black mb-8 text-gradient bg-gradient-to-r from-bronze to-gold bg-clip-text text-transparent">
+                La Era Dorada
+            </h1>
+            <p class="text-xl md:text-2xl mb-12 text-aegean-blue leading-relaxed max-w-4xl mx-auto">
+                Los Titanes, los doce hijos de Gea y Urano, gobernaron el cosmos durante la Edad Dorada. 
+                Gigantes de poder inmenso que personificaban las fuerzas naturales del universo y establecieron 
+                las primeras leyes del orden cósmico.
+            </p>
+            
+            <!-- Flecha de navegación -->
+            <div class="mt-16">
+                <a href="#titan-gods" class="connection-arrow text-6xl animate-bounce">↓</a>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Sección de Titanes -->
+    <section id="titan-gods" class="py-20 px-6">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="section-title title-font text-5xl font-bold text-center mb-16">
+                Los Doce Titanes
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
+                <!-- Cronos -->
+                <div class="god-card bg-white/80 backdrop-blur-sm rounded-2xl overflow-hidden shadow-lg">
+                    <img src="resources/cronos.png" alt="Cronos" class="god-image w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="god-name title-font text-2xl font-bold mb-4">Cronos</h3>
+                        <p class="god-description text-gray-700 leading-relaxed">
+                            El titán del Tiempo y el más joven de los hermanos. Derrocó a su padre Urano con la hoz de adamantina 
+                            de su madre Gea. Se casó con su hermana Rea y se convirtió en padre de los primeros olímpicos. 
+                            Temeroso de ser derrocado por sus hijos, los devoraba al nacer.
+                        </p>
+                        <div class="mt-4 text-sm text-bronze font-semibold">
+                            Padres: Gea y Urano
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Rea -->
+                <div class="god-card bg-white/80 backdrop-blur-sm rounded-2xl overflow-hidden shadow-lg">
+                    <img src="resources/rea.png" alt="Rea" class="god-image w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="god-name title-font text-2xl font-bold mb-4">Rea</h3>
+                        <p class="god-description text-gray-700 leading-relaxed">
+                            La titánide de la Maternidad y la Fertilidad. Esposa y hermana de Cronos. 
+                            Madre de Hestia, Deméter, Hera, Hades, Poseidón y Zeus. Para salvar a Zeus 
+                            de ser devorado por su padre, lo escondió y engañó a Cronos con una piedra envuelta en ropas.
+                        </p>
+                        <div class="mt-4 text-sm text-bronze font-semibold">
+                            Padres: Gea y Urano
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Hiperión -->
+                <div class="god-card bg-white/80 backdrop-blur-sm rounded-2xl overflow-hidden shadow-lg">
+                    <img src="resources/hiperion.png" alt="Hiperión" class="god-image w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="god-name title-font text-2xl font-bold mb-4">Hiperión</h3>
+                        <p class="god-description text-gray-700 leading-relaxed">
+                            El titán de la Luz Solar y el conocimiento. Padre de Helios (Sol), Selene (Luna) y Eos (Aurora). 
+                            Representa la luz que ilumina el mundo y el conocimiento divino. 
+                            Su nombre significa "el que camina sobre las alturas".
+                        </p>
+                        <div class="mt-4 text-sm text-bronze font-semibold">
+                            Padres: Gea y Urano
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tea -->
+                <div class="god-card bg-white/80 backdrop-blur-sm rounded-2xl overflow-hidden shadow-lg">
+                    <img src="resources/tea.png" alt="Tea" class="god-image w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="god-name title-font text-2xl font-bold mb-4">Tea</h3>
+                        <p class="god-description text-gray-700 leading-relaxed">
+                            La titánide del Brillo y la Luminosidad. Esposa de Hiperión y madre de los astros. 
+                            Personifica la luz dorada del amanecer y el resplandor divino. 
+                            Su nombre se asocia con la visión y el esplendor de la luz celestial.
+                        </p>
+                        <div class="mt-4 text-sm text-bronze font-semibold">
+                            Padres: Gea y Urano
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Océano -->
+                <div class="god-card bg-white/80 backdrop-blur-sm rounded-2xl overflow-hidden shadow-lg">
+                    <div class="p-6">
+                        <h3 class="god-name title-font text-2xl font-bold mb-4">Océano</h3>
+                        <p class="god-description text-gray-700 leading-relaxed">
+                            El titán de las Aguas Primordiales. Personificación del océano que rodea el mundo. 
+                            Padre de todos los ríos y oceanos con su esposa Tetis. 
+                            Representa la fuerza incontrolable y vital de las aguas que sustentan la vida.
+                        </p>
+                        <div class="mt-4 text-sm text-bronze font-semibold">
+                            Padres: Gea y Urano
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tetis -->
+                <div class="god-card bg-white/80 backdrop-blur-sm rounded-2xl overflow-hidden shadow-lg">
+                    <div class="p-6">
+                        <h3 class="god-name title-font text-2xl font-bold mb-4">Tetis</h3>
+                        <p class="god-description text-gray-700 leading-relaxed">
+                            La titánide de las Aguas Dulces. Esposa de Océano y madre de los 3000 ríos y 3000 oceanos. 
+                            Representa las aguas interiores y dulces que contrastan con las aguas saladas de su esposo. 
+                            Símbolo de fertilidad y renovación.
+                        </p>
+                        <div class="mt-4 text-sm text-bronze font-semibold">
+                            Padres: Gea y Urano
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Ceo -->
+                <div class="god-card bg-white/80 backdrop-blur-sm rounded-2xl overflow-hidden shadow-lg">
+                    <div class="p-6">
+                        <h3 class="god-name title-font text-2xl font-bold mb-4">Ceo</h3>
+                        <p class="god-description text-gray-700 leading-relaxed">
+                            El titán de la Inteligencia y el conocimiento profundo. Padre de Leto y Asteria. 
+                            Asociado con la astucia y la sabiduría ancestral. 
+                            Su nombre significa "el del pico de la inteligencia".
+                        </p>
+                        <div class="mt-4 text-sm text-bronze font-semibold">
+                            Padres: Gea y Urano
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Febe -->
+                <div class="god-card bg-white/80 backdrop-blur-sm rounded-2xl overflow-hidden shadow-lg">
+                    <div class="p-6">
+                        <h3 class="god-name title-font text-2xl font-bold mb-4">Febe</h3>
+                        <p class="god-description text-gray-700 leading-relaxed">
+                            La titánide de la Luna y la profecía. Abuela de Apolo y Artemisa a través de su hija Leto. 
+                            Originalmente poseedora del oráculo de Delfos antes de Apolo. 
+                            Representa la luz lunar y los misterios femeninos.
+                        </p>
+                        <div class="mt-4 text-sm text-bronze font-semibold">
+                            Padres: Gea y Urano
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Jápeto -->
+                <div class="god-card bg-white/80 backdrop-blur-sm rounded-2xl overflow-hidden shadow-lg">
+                    <div class="p-6">
+                        <h3 class="god-name title-font text-2xl font-bold mb-4">Jápeto</h3>
+                        <p class="god-description text-gray-700 leading-relaxed">
+                            El titán de la Vida Humana y la duración del tiempo. Padre de Prometeo, Epimeteo, Atlas y Menecio. 
+                            Representa la línea humana y el destino mortal. 
+                            Su nombre se asocia con la creación y el artesanado.
+                        </p>
+                        <div class="mt-4 text-sm text-bronze font-semibold">
+                            Padres: Gea y Urano
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Temis -->
+                <div class="god-card bg-white/80 backdrop-blur-sm rounded-2xl overflow-hidden shadow-lg">
+                    <div class="p-6">
+                        <h3 class="god-name title-font text-2xl font-bold mb-4">Temis</h3>
+                        <p class="god-description text-gray-700 leading-relaxed">
+                            La titánide de la Justicia Divina y el orden cósmico. Personificación de la ley natural y moral 
+                            que gobierna tanto a dioses como a mortales. Madre de las Horas y las Moiras con Zeus. 
+                            Representa la equidad y el equilibrio universal.
+                        </p>
+                        <div class="mt-4 text-sm text-bronze font-semibold">
+                            Padres: Gea y Urano
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Crío -->
+                <div class="god-card bg-white/80 backdrop-blur-sm rounded-2xl overflow-hidden shadow-lg">
+                    <div class="p-6">
+                        <h3 class="god-name title-font text-2xl font-bold mb-4">Crío</h3>
+                        <p class="god-description text-gray-700 leading-relaxed">
+                            El titán de la Inteligencia y la mente creadora. Padre de Astreo, Palas y Perses. 
+                            Asociado con la sabiduría y el conocimiento profundo. 
+                            Su nombre significa "el del pico de la inteligencia".
+                        </p>
+                        <div class="mt-4 text-sm text-bronze font-semibold">
+                            Padres: Gea y Urano
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Mnemósine -->
+                <div class="god-card bg-white/80 backdrop-blur-sm rounded-2xl overflow-hidden shadow-lg">
+                    <div class="p-6">
+                        <h3 class="god-name title-font text-2xl font-bold mb-4">Mnemósine</h3>
+                        <p class="god-description text-gray-700 leading-relaxed">
+                            La titánide de la Memoria y el recuerdo. Madre de las nueve Musas con Zeus. 
+                            Personifica la memoria como fuente de todo conocimiento y inspiración. 
+                            Su nombre significa "memoria" y representa la preservación de la sabiduría ancestral.
+                        </p>
+                        <div class="mt-4 text-sm text-bronze font-semibold">
+                            Padres: Gea y Urano
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sección Titanomaquia -->
+            <div class="titanomaquia-section">
+                <h3 class="title-font text-4xl font-bold text-center mb-8 text-aegean-blue">La Titanomaquia</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <h4 class="title-font text-2xl font-bold mb-4 text-bronze">La Gran Guerra</h4>
+                        <p class="text-gray-700 leading-relaxed mb-4">
+                            La Titanomaquia fue la épica batalla entre los Titanes, liderados por Cronos, 
+                            y los Dioses Olímpicos, liderados por Zeus. Esta guerra duró diez años y 
+                            determinó el destino del cosmos.
+                        </p>
+                        <p class="text-gray-700 leading-relaxed">
+                            Zeus liberó a sus hermanos del vientre de Cronos y reclutó a los Cíclopes 
+                            y Hecatónquiros, quienes forjaron las armas divinas que les darían la victoria.
+                        </p>
+                    </div>
+                    <div>
+                        <h4 class="title-font text-2xl font-bold mb-4 text-bronze">Consecuencias</h4>
+                        <p class="text-gray-700 leading-relaxed mb-4">
+                            Tras la derrota de los Titanes, Zeus los encarceló en el Tártaro, 
+                            el abismo más profundo del cosmos, donde serían custodiados por los Hecatónquiros.
+                        </p>
+                        <p class="text-gray-700 leading-relaxed">
+                            Algunos Titanes como Prometeo y Epimeteo fueron perdonados por no haber 
+                            participado en la guerra, mientras que otros como Atlas fueron condenados 
+                            a sostener el cielo por la eternidad.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Conexiones Genealógicas -->
+            <div class="text-center mt-16">
+                <h3 class="title-font text-3xl font-bold mb-8 text-aegean-blue">Las Conexiones Titanicas</h3>
+                <div class="flex flex-wrap justify-center items-center gap-4 text-lg text-gray-700">
+                    <span class="font-semibold">Gea + Urano</span>
+                    <span class="connection-arrow">→</span>
+                    <span class="font-semibold">Los Doce Titanes</span>
+                    <br>
+                    <span class="font-semibold">Cronos + Rea</span>
+                    <span class="connection-arrow">→</span>
+                    <span class="font-semibold">Los Primeros Olímpicos</span>
+                    <br>
+                    <span class="font-semibold">Hiperión + Tea</span>
+                    <span class="connection-arrow">→</span>
+                    <span class="font-semibold">Sol, Luna y Aurora</span>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Navegación entre Generaciones -->
+    <section class="py-16 px-6 text-center">
+        <h3 class="title-font text-3xl font-bold mb-8 text-aegean-blue">La Saga Continúa</h3>
+        <p class="text-lg text-gray-700 mb-8 max-w-2xl mx-auto">
+            Tras la caída de los Titanes, una nueva generación de dioses surgió para gobernar el cosmos 
+            desde las cumbres del monte Olimpo.
+        </p>
+        
+        <div class="flex flex-wrap justify-center gap-6">
+            <a href="index.html" class="generation-nav">
+                <span class="text-lg font-semibold">Generación Primordial</span>
+            </a>
+            <a href="olimpicos.html" class="generation-nav">
+                <span class="text-lg font-semibold">Segunda Generación: Los Olímpicos</span>
+            </a>
+            <a href="descendencia.html" class="generation-nav">
+                <span class="text-lg font-semibold">Tercera Generación: Descendencia de Zeus</span>
+            </a>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="max-w-4xl mx-auto px-6">
+            <h3 class="title-font text-2xl font-bold mb-4">Genealogía Mitológica Griega</h3>
+            <p class="text-lg opacity-90">
+                Una exploración interactiva de los orígenes del cosmos según la mitología griega antigua.
+            </p>
+            <p class="text-sm opacity-70 mt-4">
+                © 2024 - Inspirado en la Teogonía de Hesíodo y las tradiciones mitológicas griegas
+            </p>
+        </div>
+    </footer>
+    
+    <!-- JavaScript Principal -->
+    <script src="main.js"></script>
+</body>
+</html>
